@@ -1,0 +1,28 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Leave form - {{ r.name }}</title>
+<link rel="stylesheet" href="{{ url_for('static', filename='leave.css') }}"></head><body>
+{% macro boxes(v) %}<span class="dt"><span class="bx">{{ v[8:] if v }}</span><span class="bx">{{ v[5:7] if v }}</span><span class="bx">{{ v[:4] if v }}</span></span>{% endmacro %}
+{% macro mark(on) %}<span class="mk">{{ '✓' if on }}</span>{% endmacro %}
+<div class="paper">
+  {% with department = r.department, address = r.dept_address or addr_of(r.department) %}{% include "_leave_head.html" %}{% endwith %}
+  <div class="r"><span class="k" style="width:56px">Date :</span>{{ boxes(r.applied_on) }}</div>
+  <div class="r"><span class="k">Employee Name :</span><span class="ln">{{ r.name }}</span></div>
+  <div class="r"><span class="k">Designation :</span><span class="ln">{{ r.designation }}</span><span class="k" style="width:auto">Department :</span><span class="ln"><i>{{ r.department }}</i></span></div>
+  <div class="r"><span class="k">Type of Leave :</span><div class="types">{% for x in kinds %}<label><span class="nm">{{ x }}</span>{{ mark(x == r.kind) }}</label>{% endfor %}</div></div>
+  <div class="r"><span class="k n">Special leave :</span><span class="ln">{{ r.special or 'N/A' }}</span></div>
+  <div class="r"><span class="k n">Details of leave :</span><span class="ln">{{ r.details }}</span></div>
+  <div class="r"><span class="k n" style="width:250px">Number of Days Leave Seeking :</span><span class="bx" style="width:90px"><b>{{ r.days }}</b></span></div>
+  <div class="r"><span class="k n">Leave Required:</span>from {{ boxes(r.d_from) }} to {{ boxes(r.d_to) }}</div>
+  <div class="r"><span class="k n">Previous leave taken:</span>from {{ boxes(r.prev_from) }} to {{ boxes(r.prev_to) }}</div>
+  <div class="r"><span class="k n">Leave already taken :</span><span class="bx" style="width:110px">{{ r.taken_before }}</span><span style="margin-left:40px">Leave Left :</span><span class="bx" style="width:130px"><b>{{ (total if r.quota is none else r.quota) - r.taken_before }}</b></span></div>
+  <div class="r" style="align-items:center"><span class="k n">Station Leave Required<br>(Pls tick One) &amp; No. of days</span>
+    {% for x in ('Yes', 'No') %}<span class="tick" style="align-items:center;gap:14px">{{ x }}{{ mark(r.station == x) }}</span>{% endfor %}
+    <span class="bx" style="width:80px;height:44px;margin-left:40px">{{ r.station_days or '' }}</span> Days</div>
+  <div class="r"><span class="k n">Contact Address During Leave :</span><span class="ln">{{ r.address }}</span></div>
+  <div class="r"><span class="k n">Contact Number :</span>1. <span class="ln">{{ r.msisdn[2:] }}</span> 2. <span class="ln">{{ r.phone2 }}</span></div>
+  <div class="r"><span class="k n">Comment :</span><span class="ln">{{ r.comment }}{% if r.status == 'cancelled' %} <b>(CANCELLED)</b>{% endif %}</span></div>
+  <div class="sg"><div><b>Applicant’s signature</b><br>{{ r.name }}<br>{{ r.designation }}</div>
+    <div><b>Approved by:</b><br>{{ r.approver_title or 'Deputy General Manager' }}<br>{{ r.approver }}</div></div>
+</div>
+<script>addEventListener("load", () => print());</script>
+</body></html>

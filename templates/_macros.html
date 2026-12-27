@@ -1,0 +1,22 @@
+{% macro datefield(id, label) %}
+<div class="field">
+  <label for="{{ id }}_view">{{ label }}</label>
+  <div class="dp" id="dp-{{ id }}">
+    <input type="text" id="{{ id }}_view" class="dp-input" placeholder="dd/mm/yyyy" inputmode="numeric" maxlength="10" autocomplete="off" />
+    <button type="button" class="dp-icon" aria-label="Open calendar"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="17" rx="3"/><path d="M16 2v4M8 2v4M3 10h18"/></svg></button>
+    <input type="hidden" id="{{ id }}" />
+    <div class="dp-pop" hidden></div>
+  </div>
+</div>
+{% endmacro %}
+
+{% macro seg(name, options, checked, label) %}
+<div class="segwrap">
+  <span class="seglabel">{{ label }}</span>
+  <div class="seg" role="radiogroup" aria-label="{{ label }}">
+    {% for value, text in options %}
+    <label><input type="radio" name="{{ name }}" value="{{ value }}" {{ 'checked' if value == checked }} /><span>{{ text }}</span></label>
+    {% endfor %}
+  </div>
+</div>
+{% endmacro %}

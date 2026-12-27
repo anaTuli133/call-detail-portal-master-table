@@ -1,0 +1,37 @@
+{% extends "base.html" %}
+{% set active = 'mela' %}
+{% block content %}
+<style>
+  .mela{position:relative;overflow:hidden;margin-top:18px;border-radius:24px;padding:56px 24px 60px;text-align:center;color:#fff;
+    background:radial-gradient(900px 340px at 85% -20%,rgba(255,255,255,.28),transparent 60%),linear-gradient(135deg,#2f7a14 0%,#4da12a 55%,#7bc94c 100%);
+    box-shadow:var(--shadow)}
+  .mela::before,.mela::after{content:"";position:absolute;border-radius:50%;background:rgba(255,255,255,.09)}
+  .mela::before{width:340px;height:340px;left:-110px;bottom:-190px}
+  .mela::after{width:240px;height:240px;right:-70px;top:-100px}
+  .mela>*{position:relative;z-index:1}
+  .mela .sim{width:96px;height:96px;margin:0 auto 22px;border-radius:26px;background:rgba(255,255,255,.18);display:grid;place-items:center;
+    box-shadow:inset 0 0 0 1px rgba(255,255,255,.35),0 12px 30px rgba(0,0,0,.18);animation:float 4s ease-in-out infinite}
+  .mela .kicker{font-size:13px;letter-spacing:.22em;text-transform:uppercase;font-weight:700;opacity:.9}
+  .mela h2{margin:8px 0 10px;font-size:clamp(30px,5.5vw,48px);letter-spacing:-.02em;line-height:1.1}
+  .mela p{margin:0 auto 30px;max-width:520px;font-size:17px;line-height:1.55;opacity:.95}
+  .mela .go{display:inline-flex;align-items:center;gap:12px;background:#fff;color:#2f7a14;text-decoration:none;font-weight:800;font-size:18px;
+    padding:17px 34px;border-radius:999px;box-shadow:0 14px 34px rgba(0,0,0,.25);transition:transform .15s,box-shadow .15s}
+  .mela .go:hover{transform:translateY(-2px);box-shadow:0 18px 40px rgba(0,0,0,.3)}
+  .mela .go:focus-visible{outline:4px solid rgba(255,255,255,.7);outline-offset:3px}
+  @keyframes float{0%,100%{transform:translateY(0)}50%{transform:translateY(-8px)}}
+  @media (prefers-reduced-motion:reduce){.mela .sim{animation:none}}
+  @media (max-width:640px){.mela{padding:40px 18px 44px;border-radius:20px}.mela .go{font-size:16px;padding:15px 26px}}
+</style>
+<section class="mela" aria-labelledby="mela-title">
+  <div class="sim" aria-hidden="true">
+    <svg width="54" height="54" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M7 2h7l5 5v13a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2z"/><rect x="8.5" y="11" width="7" height="7" rx="1.4"/><path d="M12 11v7M8.5 14.5h7"/></svg>
+  </div>
+  <div class="kicker">Teletalk</div>
+  <h2 id="mela-title">MELA SIM SALE</h2>
+  <p>Click here to open the MELA SIM SALE portal.</p>
+  <a class="go" href="{{ url }}" target="_blank" rel="noopener">
+    Open MELA SIM SALE portal
+    <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
+  </a>
+</section>
+{% endblock %}

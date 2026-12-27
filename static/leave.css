@@ -1,0 +1,53 @@
+/* The Teletalk paper leave form, used on screen and in print. */
+.paper{max-width:900px;margin:0 auto 18px;background:#fff;color:#000;padding:36px 54px 46px;border:1px solid #cfd4cc;font:15px "Arial Narrow",Arial,"Liberation Sans Narrow",sans-serif}
+.paper *{box-sizing:border-box}
+.ph{display:grid;grid-template-columns:130px 1fr 130px;align-items:start;text-align:center;border-bottom:4px solid #000;padding-bottom:8px;font-family:Calibri,Carlito,Arial,sans-serif}
+.ph img{width:125px;grid-column:3;grid-row:1}.ph div{grid-column:2;grid-row:1}
+.ph h1{margin:0;font-size:29px;line-height:1.2;color:#000;white-space:nowrap}.ph .dp{margin:4px 0;font-size:20px;font-weight:700;font-style:italic;min-height:24px}
+.ph .ad{margin:0;font-size:14px;font-weight:700}.ph h2{margin:4px 0 0;font:700 22px Verdana,"DejaVu Sans",sans-serif}
+.r{display:flex;align-items:flex-end;gap:12px;margin-top:24px;flex-wrap:wrap}
+.k{width:190px;flex:none;font-weight:700}.k.n{font-weight:400}
+.paper .ln{flex:1;min-width:120px;border:0;border-bottom:1px solid #555;border-radius:0;padding:2px 8px;min-height:25px;font:inherit;color:#000;background:transparent;width:auto}
+.paper .bx{border:1px solid #000;border-radius:0;min-width:58px;height:32px;padding:4px 10px;text-align:center;display:inline-block;font:inherit;background:#fff;color:#000;width:auto}
+.paper input.ln:not([readonly]),.paper textarea.ln,.paper input.bx:not([readonly]),.paper select{background:#f1f8ec}
+.paper :focus-visible,.tick:focus-within{outline:2px solid #3f8a1d}
+.dt{display:inline-flex}.dt .bx+.bx{border-left:0}
+.types{display:flex;flex:1;min-width:380px}
+.types label,.tick{display:flex;cursor:pointer}
+.types label{flex:1}
+.types span{border:1px solid #000;height:32px;display:flex;align-items:center;justify-content:center;margin-left:-1px}
+.types .nm{flex:1}.types .mk{width:38px}
+.paper input[type=radio]{position:absolute;opacity:0;width:1px;height:1px}
+.tick .mk{width:74px;height:44px;border:1px solid #000;display:flex;align-items:center;justify-content:center}
+.paper input:checked~.mk::after{content:"✓";font-size:20px}
+.types label:has(input:checked) .nm{font-weight:700}
+.sg{display:flex;justify-content:space-between;margin-top:76px;text-align:center;font-family:Verdana,"DejaVu Sans",sans-serif;font-size:14px}
+.sg>div{width:270px;border-top:1px solid #000;padding-top:8px;line-height:1.6}
+.paper .sg select{border:0;border-bottom:1px solid #555;font:inherit;max-width:100%;text-align:center}
+.paper .send{text-align:center;margin-top:30px}
+@media(max-width:700px){.paper{padding:18px}.ph{display:block}.ph img{width:100px}.ph h1{white-space:normal;font-size:22px}.types{min-width:100%;flex-direction:column}.sg{flex-direction:column;gap:50px;align-items:center}}
+@media print{@page{size:A4;margin:8mm}body{margin:0;background:#fff}.paper{border:0;padding:0 20px;max-width:none;margin:0}.r{margin-top:22px}}
+.paper .types .mk{width:38px;height:32px}
+.paper select{border-radius:0;height:auto;min-height:28px;padding:3px 8px}
+.paper i{white-space:nowrap;font-size:14px}
+.tip{position:relative;display:inline-block}
+.tip::after{content:attr(data-tip);position:absolute;left:calc(100% + 10px);top:50%;transform:translateY(-50%);white-space:nowrap;background:#eaf6e2;color:#2f5f17;border:1px solid #cfe6c2;border-radius:6px;padding:4px 10px;font-size:13px;opacity:0;pointer-events:none;transition:opacity .15s}
+.tip:hover::after,.tip:focus-within::after{opacity:1}
+
+.paper .dp{display:inline-block}.paper .dp-input{width:175px;height:40px;text-align:left}.paper .dp-pop{display:block}.paper .dp-pop[hidden]{display:none}.paper .dp-icon{top:1px}
+
+/* ---- the form on a phone (screen only, the printout stays as it is) ---- */
+@media screen and (max-width:700px){
+  .paper{padding:16px 14px 28px;font-size:14px}
+  .ph h1{font-size:20px}.ph .dp{font-size:17px}.ph h2{font-size:18px}
+  .r{gap:6px 10px;margin-top:16px}
+  .r>.k,.r>.k.n{width:100%!important}
+  .paper .ln{flex:1 1 100%}
+  #other-box{flex-basis:100%}
+  .paper .dp-input{width:150px}
+  .dt .bx{min-width:46px;padding:4px 6px}
+  .tick .mk{width:56px}
+  .sg>div{width:100%;max-width:300px}
+  .tip::after{display:none}
+  .paper select{max-width:100%}
+}

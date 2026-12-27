@@ -1,0 +1,27 @@
+<div class="resultbar">
+        <div class="count" id="count"></div>
+        <div class="spacer"></div>
+        {% if excel %}<button type="button" class="btn" id="download-xlsx">Download Excel</button>{% endif %}
+        <button type="button" class="btn{{ ' ghost' if excel }}" id="download">Download CSV</button>
+      </div>
+
+      <div class="table-wrap">
+        <table>
+          <thead id="thead"></thead>
+          <tbody id="tbody"></tbody>
+        </table>
+      </div>
+
+      <div class="pager">
+        <div class="nav">
+          Rows per page
+          <select id="page-size">
+            <option>50</option><option selected>100</option><option>250</option><option>500</option>
+          </select>
+        </div>
+        <div class="nav">
+          <button type="button" id="prev">Previous</button>
+          <span id="page-info"></span>
+          <button type="button" id="next">Next</button>
+        </div>
+      </div>

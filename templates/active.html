@@ -1,0 +1,21 @@
+{% extends "base.html" %}
+{% set active = 'active' %}
+{% block content %}
+  <div id="message" hidden></div>
+  <div class="card">
+    <h2 class="cardtitle">Active subscribers</h2>
+    <div class="stat" style="box-shadow:none;padding:6px 0 0">
+      <div class="k">Subscribers with status Active</div>
+      <div class="v" id="active-count">-</div>
+    </div>
+    <div class="resultbar" style="margin-top:14px">
+      <div class="count" id="active-asof">Click Check to get the current count. It can take a little while.</div>
+      <div class="spacer"></div>
+      <button type="button" class="btn" id="active-btn">Check</button>
+    </div>
+  </div>
+{% endblock %}
+
+{% block scripts %}
+<script src="{{ url_for('static', filename='active.js') }}"></script>
+{% endblock %}

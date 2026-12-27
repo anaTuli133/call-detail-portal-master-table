@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Sign in | Call Detail Portal/Master Portal</title>
+  <link rel="shortcut icon" href="{{ url_for('static', filename='teletalk.png') }}" />
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}" />
+  <style>
+    .login-card .field{margin-bottom:14px;text-align:left}
+    .login-card .field input{width:100%}
+    .how{margin:4px 0 8px;font-weight:700;text-align:center}
+    .two{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+    .two .btn{width:100%;margin:0}
+    .btn.outline{background:#fff;color:var(--green-deep);border:1.5px solid var(--green)}
+    .links{display:flex;justify-content:center;gap:24px;margin-top:14px}
+    .showpw{display:flex;align-items:center;gap:8px;margin:-4px 0 14px;font-size:14px;cursor:pointer}
+  </style>
+</head>
+<body class="login-page" data-otp-len="{{ otp_length }}" data-who="{{ who }}">
+  <div class="login-card">
+    <img src="{{ url_for('static', filename='teletalk.png') }}" alt="Teletalk" />
+    <h1>Call Detail Portal/Master Portal</h1>
+    <form id="user-form" novalidate{{ ' hidden' if who != 'user' }}>
+      <div class="field"><label for="number">Mobile number</label>
+        <input type="text" id="number" inputmode="numeric" placeholder="015XXXXXXXX" autocomplete="tel" {{ 'autofocus' if who == 'user' }} /></div>
+      <div id="choose"><p class="how">Login</p>
+        <div class="two"><button type="button" class="btn" id="by-otp">SMS OTP</button><button type="button" class="btn outline" id="by-pw">Password</button></div></div>
+      <div id="user-pw" hidden>
+        <div class="field"><label for="password">Password</label><input type="password" id="password" autocomplete="current-password" /></div>
+        <label class="showpw"><input type="checkbox" data-show="password" /> Show password</label>
+        <button class="btn" type="submit">Sign in</button>
+        <div class="links"><button type="button" class="textbtn" id="pw-back">Back</button></div>
+      </div>
+    </form>
+
+    <form id="admin-form" novalidate{{ ' hidden' if who != 'admin' }}>
+      <p class="how">Login as Admin</p>
+      <div class="field"><label for="a-user">Username</label><input type="text" id="a-user" autocomplete="username" autocapitalize="off" placeholder="Username" {{ 'autofocus' if who == 'admin' }} /></div>
+      <div class="field"><label for="a-pw">Password</label><input type="password" id="a-pw" autocomplete="current-password" placeholder="Password" /></div>
+        <label class="showpw"><input type="checkbox" data-show="a-pw" /> Show password</label>
+      <button class="btn" type="submit">Sign in</button>
+      <div class="links"><button type="button" class="textbtn" id="forgot">Forgot password?</button></div>
+    </form>
+
+    <form id="code-form" novalidate hidden>
+      <p>Enter the code sent to <b id="sent-to"></b>.</p>
+      <div class="otp" id="otp-boxes">{% for i in range(otp_length) %}<input type="text" inputmode="numeric" maxlength="1" autocomplete="one-time-code" aria-label="Digit {{ i + 1 }}" />{% endfor %}</div>
+      <button class="btn" type="submit">Verify and continue</button>
+      <div class="links"><button type="button" class="textbtn" id="resend">Resend code</button><button type="button" class="textbtn" id="code-back">Back</button></div>
+    </form>
+
+    <div id="msg" class="alert error" role="alert" hidden></div>
+  </div>
+  <script src="{{ url_for('static', filename='login.js') }}"></script>
+</body>
+</html>

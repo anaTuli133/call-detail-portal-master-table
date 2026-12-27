@@ -1,0 +1,182 @@
+{% extends "base.html" %}
+{% from "_macros.html" import datefield %}
+{% set active = 'crm' %}
+{% macro txt(id, label, req=False, ph='', type='text', attrs='', hint='') %}
+<div class="field"><label for="{{ id }}">{{ label }}{% if req %}<span class="rq"> *</span>{% endif %}</label>
+  <input class="fi" type="{{ type }}" id="{{ id }}" placeholder="{{ ph }}" {{ attrs|safe }} autocomplete="off">{% if hint %}<div class="hint">{{ hint }}</div>{% endif %}</div>
+{% endmacro %}
+{% macro pick(id, label, opts, blank='Choose') %}
+<div class="field"><label for="{{ id }}">{{ label }}</label>
+  <select class="fi" id="{{ id }}"><option value="">{{ blank }}</option>{% for x in opts %}<option>{{ x }}</option>{% endfor %}</select></div>
+{% endmacro %}
+{% macro pills(id, label, opts) %}
+<div class="field"><label id="{{ id }}-l">{{ label }}</label>
+  <div class="seg wrap" role="radiogroup" aria-labelledby="{{ id }}-l">{% for x in opts %}<label><input type="radio" name="{{ id }}" value="{{ x }}"><span>{{ x }}</span></label>{% endfor %}</div></div>
+{% endmacro %}
+{% block content %}
+<style>
+  .rq{color:#d32f2f;font-weight:700}
+  .fi{width:100%;padding:11px 13px;font:inherit;color:var(--ink);background:#fbfdf9;border:1px solid var(--line);border-radius:12px}
+  textarea.fi{resize:vertical;min-height:84px}
+  .fi.miss,.dp-input.miss{border-color:#d32f2f;box-shadow:0 0 0 3px rgba(211,47,47,.15)}
+  .crm-top{display:flex;gap:14px;align-items:center;flex-wrap:wrap;margin-top:18px}
+  .crm-top .sp{flex:1}
+  .seg.wrap{flex-wrap:wrap}.seg.wrap span{padding:8px 11px;font-size:13.5px}a.btn{text-decoration:none}.field .seg label{display:block;margin:0;font-size:inherit}
+  .crm-sec{margin-top:16px}
+  .crm-sec h3{margin:0 0 14px;font-size:16px;display:flex;align-items:center;gap:10px}
+  .crm-sec h3 i{font-style:normal;display:inline-grid;place-items:center;width:26px;height:26px;border-radius:50%;background:var(--green-soft);color:var(--green-deep);font-size:13px;font-weight:800}
+  .crm-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(270px,1fr));gap:16px 18px}
+  .crm-grid .wide{grid-column:1/-1}
+  .crm-bar{position:sticky;bottom:0;z-index:5;display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-top:18px;padding:14px 18px;background:rgba(255,255,255,.96);backdrop-filter:blur(6px);border-radius:16px;box-shadow:var(--shadow)}
+  .crm-bar .sp{flex:1;color:var(--muted);font-size:13px}
+  .editing{background:#fff6e0;color:#7a5300;border-radius:12px;padding:12px 16px;margin-top:16px;font-size:14px}
+  .okbox{background:var(--green-soft);color:var(--green-deep);border-radius:12px;padding:12px 16px;margin-top:16px;font-weight:600}
+  .filters{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:12px 14px;align-items:end}
+  .num{text-align:right;font-variant-numeric:tabular-nums}
+  td.act{white-space:nowrap}
+  td .btn.small,.crm-dl .btn.small{padding:6px 12px;font-size:13px}
+  .badge{display:inline-block;padding:2px 9px;border-radius:999px;font-size:12px;font-weight:700;background:#eef2ea;color:var(--muted)}
+  .badge.Excellent,.badge.Good,.badge.Yes{background:var(--green-soft);color:var(--green-deep)}
+  .badge.Satisfactory{background:#fff3d6;color:#7a5300}
+  .badge.Poor,.badge.No{background:var(--danger-soft);color:var(--danger)}
+  .crm-dl{display:grid;grid-template-columns:minmax(150px,220px) 1fr;gap:8px 16px;margin:0;max-height:60vh;overflow:auto}
+  .crm-dl dt{color:var(--muted);font-size:13px;font-weight:600}.crm-dl dd{margin:0;word-break:break-word}
+  dialog{border:0;border-radius:16px;padding:22px;width:min(720px,94vw);box-shadow:0 20px 60px rgba(0,0,0,.25)}dialog::backdrop{background:rgba(23,33,15,.45)}
+  dialog .foot{display:flex;justify-content:flex-end;gap:10px;margin-top:16px}
+  .empty{padding:30px;text-align:center;color:var(--muted)}
+  .combo{position:relative}
+  .combo-pop{position:absolute;z-index:20;top:100%;left:0;width:max(100%,min(420px,86vw));margin-top:6px;background:#fff;border:1px solid var(--line);border-radius:14px;box-shadow:0 18px 44px rgba(23,33,15,.18);overflow:hidden}
+  .combo-head{display:flex;justify-content:space-between;gap:10px;padding:9px 14px;background:var(--green-soft);color:var(--green-deep);font-size:13px;font-weight:700}
+  .field .combo-head label{display:flex;gap:6px;align-items:center;margin:0;font-size:13px;cursor:pointer}
+  #point-list{max-height:300px;overflow:auto}
+  .combo-group{padding:8px 14px 4px;font-size:11.5px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
+  .combo-item{padding:8px 14px;cursor:pointer}.combo-item b{display:block;font-size:14px}.combo-item small{display:block;color:var(--muted);font-size:12px}
+  .combo-item:hover,.combo-item.on{background:#f1f8ec}
+  .combo-none{padding:16px 14px;color:var(--muted);font-size:13px}
+  @media (max-width:640px){.crm-bar{border-radius:14px;padding:12px}.crm-dl{grid-template-columns:1fr}.crm-dl dt{margin-top:6px}}
+  @media (max-width:640px){.crm-bar .sp{display:none}.crm-bar .btn{flex:1}}
+</style>
+<div id="message" hidden></div>
+
+<div class="crm-top">
+  <div class="seg" role="tablist" aria-label="CRM VISIT sections" id="crm-views">
+    <label><input type="radio" name="crm-view" value="new" checked><span>＋ New visit</span></label>
+    <label><input type="radio" name="crm-view" value="list"><span>All visits</span></label>
+    <label><input type="radio" name="crm-view" value="sum"><span>Summary</span></label>
+  </div>
+  <div class="sp"></div>
+</div>
+
+<!-- ============ NEW VISIT ============ -->
+<form id="v-new" novalidate>
+  <div class="editing" id="editing" hidden></div>
+  <p class="hint" style="margin:14px 2px 0;color:var(--muted);font-size:13px"><b class="rq">*</b> must be filled in. Everything else is optional, fill what you checked.</p>
+
+  <section class="card crm-sec"><h3><i>1</i>Visit details</h3>
+    <div class="crm-grid">
+      {{ datefield('visit_date', 'Visit date') }}
+      <div class="field"><label for="visitor">Zonal incharge / visitor<span class="rq"> *</span></label>
+        <input class="fi" type="text" id="visitor" list="visitor-list" placeholder="Choose or type a name" autocomplete="off" maxlength="120">
+        <datalist id="visitor-list">{% for v in visitors %}<option value="{{ v }}">{% endfor %}</datalist></div>
+      {{ txt('mobile4', 'Mobile (last 4 digits)', ph='e.g. 5221', attrs='inputmode="numeric" maxlength="4"') }}
+      {{ txt('zone', 'Zone', ph='e.g. Dhaka Zone-1', attrs='maxlength="120"') }}
+    </div></section>
+
+  <section class="card crm-sec"><h3><i>2</i>Customer care / point</h3>
+    <div class="crm-grid">
+      {{ pick('division', 'Division', O.DIVISIONS, 'All divisions') }}
+      {{ pick('district', 'District', [], 'All districts') }}
+      {{ txt('upazila', 'Upazila / area', attrs='maxlength="120"') }}
+      <div class="field combo"><label for="point_name">Customer care / point name<span class="rq"> *</span></label>
+        <input class="fi" type="text" id="point_name" placeholder="Search or choose" autocomplete="off" maxlength="120" role="combobox" aria-expanded="false" aria-controls="point-list" aria-autocomplete="list">
+        <div class="combo-pop" id="point-pop" hidden>
+          <div class="combo-head"><span id="point-count"></span><label><input type="checkbox" id="point-all"> Show all</label></div>
+          <div id="point-list" role="listbox" aria-label="Customer care / points"></div>
+        </div></div>
+      {{ txt('incharge_name', 'CC / point incharge name', attrs='maxlength="120"') }}
+      <div class="field"><label for="floor">Ground floor / floor no.</label>
+        <select class="fi" id="floor"><option value="">Choose</option>{% for x in O.FLOORS %}<option>{{ x }}</option>{% endfor %}<option>Others</option></select>
+        <input class="fi" type="text" id="floor_other" maxlength="60" placeholder="Write the floor, e.g. 8th floor" aria-label="Other floor" style="margin-top:8px" hidden></div>
+      <div class="field wide"><label for="address">Address</label><input class="fi" type="text" id="address" maxlength="300" autocomplete="off"></div>
+    </div></section>
+
+  <section class="card crm-sec"><h3><i>3</i>Staff</h3>
+    <div class="crm-grid">
+      {{ txt('total_staff', 'Total staff', type='number', attrs='min="0" max="999" inputmode="numeric"') }}
+      {{ txt('present_staff', 'Present staff', type='number', attrs='min="0" max="999" inputmode="numeric"') }}
+      {{ pills('incharge_present', 'Care incharge present?', O.YESNO) }}
+    </div></section>
+
+  <section class="card crm-sec"><h3><i>4</i>Condition of the point</h3>
+    <div class="crm-grid">
+      {{ pills('cleaning', 'Cleaning status', O.RATING) }}
+      {{ pills('seating', 'Customer seating status', O.RATING) }}
+      {{ pills('waiting_seating', 'Customer waiting seating status', O.RATING) }}
+      {{ pick('ac_fan', 'AC / Fan status', O.AC_FAN) }}
+      {{ pick('link_status', 'DDN / ISP / Intranet status', O.LINK) }}
+      {{ pick('mobile_net', 'Mobile network status', O.MOBILE_NET) }}
+      {{ pills('banner', 'Outside banner / visibility present?', O.YESNO) }}
+      {{ pills('complain_box', 'Complaint box present?', O.YESNO) }}
+    </div></section>
+
+  <section class="card crm-sec"><h3><i>5</i>Opening hours</h3>
+    <div class="crm-grid">
+      {{ txt('open_time', 'CC open time', type='time') }}
+      {{ txt('close_time', 'CC close time', type='time') }}
+      {{ pick('offday', 'Off day (weekly)', O.OFFDAY) }}
+    </div></section>
+
+  <section class="card crm-sec"><h3><i>6</i>Customer feedback and observation</h3>
+    <div class="crm-grid">
+      {{ pills('behaviour', 'Well behaved / satisfaction / CC knowledge', O.RATING) }}
+      {{ pills('overall', 'Overall observation', O.RATING) }}
+      <div class="field wide"><label for="customer_opinion">Opinion from a customer</label><textarea class="fi" id="customer_opinion" maxlength="600"></textarea></div>
+      <div class="field wide"><label for="remarks">Remarks (needs, problems, follow-up)</label><textarea class="fi" id="remarks" maxlength="600"></textarea></div>
+    </div></section>
+
+  <div class="crm-bar"><button type="submit" class="btn" id="save-btn">Save visit</button><button type="button" class="btn ghost" id="clear-btn">Clear form</button>
+    <span class="sp" id="save-hint">Saved on this portal server. You can view and download it from All visits.</span></div>
+</form>
+
+<!-- ============ ALL VISITS ============ -->
+<div id="v-list" hidden>
+  <div class="card">
+    <div class="filters">
+      {{ datefield('f_from', 'From') }}
+      {{ datefield('f_to', 'To') }}
+      <div class="field"><label for="f_visitor">Visitor</label><select class="fi" id="f_visitor"><option value="">All visitors</option>{% for v in visitors %}<option>{{ v }}</option>{% endfor %}</select></div>
+      <div class="field"><label for="f_q">Search</label><input class="fi" type="text" id="f_q" placeholder="Point, incharge, district, remarks..." autocomplete="off"></div>
+    </div>
+    <div class="resultbar" style="margin-top:16px"><div class="count" id="list-count"></div><div class="spacer"></div>
+      <a class="btn ghost" id="dl-btn" href="#">Download Excel</a></div>
+  </div>
+  <div class="card" style="padding:0"><div class="table-wrap" style="border:0"><table id="list-table" aria-label="Visits"></table></div></div>
+</div>
+
+<!-- ============ SUMMARY ============ -->
+<div id="v-sum" hidden>
+  <div class="card">
+    <div class="filters">
+      {{ datefield('s_from', 'From') }}
+      {{ datefield('s_to', 'To') }}
+    </div>
+    <div class="chips" style="margin-top:14px;display:flex;gap:8px;flex-wrap:wrap">
+      <button type="button" class="chip" data-range="month">This month</button><button type="button" class="chip" data-range="last">Last month</button>
+      <button type="button" class="chip" data-range="year">This year</button><button type="button" class="chip" data-range="all">All time</button>
+    </div>
+    <p class="hint" style="margin:12px 0 0;color:var(--muted);font-size:13px"><b>Previous visited</b> = visits before the From date. <b>Visited in range</b> = visits from the From date to the To date. <b>Total visited</b> = both together.</p>
+  </div>
+  <div class="card" style="padding:0"><div class="table-wrap" style="border:0"><table id="sum-table" aria-label="Summary by visitor"></table></div></div>
+</div>
+
+<dialog id="view-dlg"><h2 class="cardtitle" id="view-title"></h2><dl class="crm-dl" id="view-body"></dl>
+  <div class="foot"><button type="button" class="btn small ghost" id="view-close">Close</button></div></dialog>
+<dialog id="ask"><h2 class="cardtitle" id="ask-title"></h2><p id="ask-text"></p>
+  <div class="foot"><button type="button" class="btn small ghost" id="ask-no">No</button><button type="button" class="btn small" id="ask-yes">Confirm</button></div></dialog>
+{% endblock %}
+{% block scripts %}
+<script>window.CRM = { meta: {{ meta|tojson }}, today: "{{ today.isoformat() }}", me: {{ me|tojson }}, points: {{ points|tojson }}, districts: {{ O.DISTRICTS|tojson }} };</script>
+<script src="{{ url_for('static', filename='datepicker.js') }}"></script>
+<script src="{{ url_for('static', filename='crm_points.js') }}"></script>
+<script src="{{ url_for('static', filename='crm.js') }}"></script>
+{% endblock %}

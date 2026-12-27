@@ -1,0 +1,119 @@
+{% extends "base.html" %}
+{% set active = 'admin' %}
+{% block content %}
+<style>
+  .duo{display:grid;grid-template-columns:1fr 1fr;gap:18px;align-items:start}
+  .head{display:flex;align-items:center;gap:12px;margin-bottom:12px}.head h2{margin:0;flex:1}
+  .chips{display:flex;flex-wrap:wrap;gap:8px}.chips span{background:var(--green-soft);border-radius:999px;padding:6px 14px;font-size:14px}
+  .item{display:flex;gap:8px;margin-bottom:8px}.item input{flex:1;min-width:0}.item.withaddr{flex-wrap:wrap}.item.withaddr input{flex:1 1 150px}
+  .chips span.custom{background:#fff0cf}.addr-note{color:var(--muted);font-size:13px;margin:12px 2px 0;line-height:1.6}
+  .card input[type=text],.card input[type=number],.card select,dialog input{padding:9px 12px;border:1px solid var(--line);border-radius:10px;font:inherit;background:#fff}
+  .acct{display:flex;flex-wrap:wrap;gap:14px 34px;align-items:center}
+  .grid4{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px;align-items:end}.grid4 label{display:flex;flex-direction:column;gap:4px;font-weight:600;font-size:13px}
+  #people td.plain{color:var(--muted)}
+  .views{display:flex;gap:4px;background:var(--bg);border-radius:10px;padding:4px}.views button{border:0;background:none;padding:7px 16px;border-radius:8px;font:inherit;font-weight:600;cursor:pointer;color:var(--muted)}
+  .views button.on{background:#fff;color:var(--green-deep)}
+  #people[data-view=emp] .c-tab,#people[data-view=tab] .c-emp{display:none}
+  #people td{vertical-align:middle}#people select{max-width:230px}
+  dialog{border:0;border-radius:16px;padding:22px;width:min(640px,92vw);box-shadow:0 20px 60px rgba(0,0,0,.25)}dialog::backdrop{background:rgba(23,33,15,.45)}
+  dialog .foot{display:flex;justify-content:flex-end;gap:10px;margin-top:16px}
+  .p-filters{display:flex;gap:10px;flex-wrap:wrap}.p-filters input{flex:1 1 220px;min-width:0}.p-wrap{max-height:60vh;overflow:auto}
+  #p-table td{vertical-align:top;white-space:normal}#p-table td:first-child{min-width:190px}#p-table td.addr{min-width:240px}#p-table td.act{white-space:nowrap}
+  #p-form{display:grid;gap:12px}#p-form label{display:grid;gap:4px;font-weight:600;font-size:13px}
+  #p-form input,#p-form select,#p-form textarea{width:100%;padding:9px 12px;border:1px solid var(--line);border-radius:10px;font:inherit;background:#fff}
+  #p-diff{margin:0;max-height:55vh;overflow:auto}#p-diff dt{margin-top:12px;font-weight:700}
+  #p-diff dd{margin:6px 0 0;padding:8px 12px;border-radius:10px;word-break:break-word}#p-diff .old{background:var(--danger-soft);color:var(--danger)}#p-diff .new{background:var(--green-soft);color:var(--green-deep)}
+  #p-ask .foot{flex-wrap:wrap}
+  @media(max-width:860px){.duo{grid-template-columns:1fr}}
+  @media(max-width:640px){ #p-table thead{display:none}#p-table,#p-table tbody,#p-table tr,#p-table td{display:block}
+    #p-table tr{padding:10px 12px;border-bottom:1px solid var(--line)}#p-table td,#p-table td:first-child,#p-table td.addr{min-width:0;border:0;padding:2px 0}#p-table td:empty{display:none}}
+</style>
+<div id="message" hidden></div>
+
+<div class="card">
+  <h2 class="cardtitle">Admin account</h2>
+  <div class="acct">
+    <span>Username: <b>admin</b></span>
+    <span>Number: <b id="admin-now"></b></span>
+    <span>Password: <b id="admin-pw">••••</b> <button type="button" class="linkbtn" id="pw-show">Show</button></span>
+    <button type="button" class="btn small ghost" id="pw-change">Change password</button>
+    <button type="button" class="btn small ghost" id="admin-change">Change admin number</button>
+  </div>
+</div>
+
+<div class="duo">
+  {% for kind, title in (('designation', 'Designation'), ('department', 'Department')) %}
+  <div class="card">
+    <div class="head"><h2 class="cardtitle">{{ title }}</h2><button type="button" class="btn small ghost" data-edit-list="{{ kind }}">Edit {{ title|lower }}</button></div>
+    <div class="chips" id="chips-{{ kind }}"></div>{% if kind == 'department' %}<p class="addr-note" id="addr-note"></p>{% endif %}
+  </div>
+  {% endfor %}
+</div>
+
+<div class="card">
+  <h2 class="cardtitle">Leave form</h2>
+  <label><input type="checkbox" id="approver-pick"> Show designation dropdown under “Approved by” (off: always Deputy General Manager)</label>
+</div>
+
+<div class="card" id="points">
+  <div class="head"><h2 class="cardtitle">Customer care / point list</h2><button type="button" class="btn small" id="p-add">＋ Add</button></div>
+  <div class="p-filters"><input type="text" id="p_q" placeholder="Search name, district, address..." aria-label="Search" autocomplete="off">
+    <select id="p_division" aria-label="Division"><option value="">All divisions</option>{% for x in O.DIVISIONS %}<option>{{ x }}</option>{% endfor %}</select></div>
+  <p class="note" id="p-count"></p>
+  <div class="table-wrap static p-wrap"><table id="p-table" aria-label="Customer care and points"></table></div>
+</div>
+<dialog id="p-dlg"><h2 class="cardtitle" id="p-title"></h2>
+  <form id="p-form" novalidate>
+    <label>Name<input type="text" id="p_name" maxlength="120" autocomplete="off"></label>
+    <label>District<select id="p_district"><option value="">Choose</option>{% for v, ds in O.DISTRICTS.items() %}<optgroup label="{{ v }}">{% for d in ds %}<option>{{ d }}</option>{% endfor %}</optgroup>{% endfor %}</select></label>
+    <label>Upazila / area<input type="text" id="p_upazila" maxlength="120" autocomplete="off"></label>
+    <label>Address<textarea id="p_address" maxlength="300" rows="3"></textarea></label>
+    <div id="p-msg" class="alert error" role="alert" hidden></div>
+    <div class="foot"><button type="button" class="btn small ghost" id="p-close">Close</button><button type="submit" class="btn small">Save</button></div>
+  </form></dialog>
+
+<dialog id="p-ask"><h2 class="cardtitle">Do you want to save the changes?</h2>
+  <dl id="p-diff"></dl>
+  <div class="foot"><button type="button" class="btn small ghost" id="p-back">Keep editing</button><button type="button" class="btn small danger" id="p-no">No</button><button type="button" class="btn small" id="p-yes">Confirm</button></div></dialog>
+
+<dialog id="p-done"><h2 class="cardtitle">Saved!</h2><p>Your change has been saved.</p>
+  <div class="foot"><button type="button" class="btn small" id="p-ok">OK</button></div></dialog>
+
+<form class="card" id="add-form" novalidate>
+  <h2 class="cardtitle">Add a user</h2>
+  <div class="grid4">
+    <label>Mobile number<input type="text" id="a-number" inputmode="numeric" placeholder="015XXXXXXXX"></label>
+    <label>Name<input type="text" id="a-name" maxlength="60"></label>
+    <label>Designation<select id="a-designation"></select></label>
+    <label>Department<select id="a-department"></select></label>
+    <label>Sign-in<select id="a-auth"><option value="otp">SMS OTP only</option><option value="password">SMS OTP or password</option></select></label>
+    <label id="a-pass-wrap" hidden>Password<input type="text" id="a-pass" autocomplete="new-password"></label>
+    <button class="btn" type="submit">Add user</button>
+  </div>
+  <p style="margin:14px 0 6px;font-weight:600">Can see</p>
+  <div class="chips" id="a-tabs">{% for k, label, head in tabs %}<label><input type="checkbox" value="{{ k }}"{{ ' checked' if loop.first }}> {{ label }}</label>&emsp;{% endfor %}</div>
+</form>
+
+<div class="card">
+  <div class="head"><h2 class="cardtitle">Users</h2>
+    <div class="views"><button type="button" class="on" data-view="emp">Details</button><button type="button" data-view="tab">Tab access</button></div></div>
+  <div class="table-wrap static">
+    <table id="people" data-view="emp">
+      <thead><tr><th>Name</th><th class="c-emp">Designation</th><th class="c-emp">Department</th><th class="c-emp">Opening leave taken</th><th class="c-emp">Sign-in</th><th class="c-emp"></th>
+        {% for k, label, head in tabs %}<th class="c-tab mid" data-tab="{{ k }}">{{ label }}</th>{% endfor %}</tr></thead>
+      <tbody id="a-body"></tbody>
+    </table>
+  </div>
+</div>
+
+<dialog id="list-dlg"><h2 class="cardtitle" id="list-title"></h2><div id="list-items" style="max-height:52vh;overflow:auto"></div>
+  <form class="item" id="list-add" novalidate><input type="text" id="list-new" maxlength="60" placeholder="New name" aria-label="New name"><button class="btn small" type="submit">Add</button></form>
+  <p class="note">Change a name and press Enter, or click outside the box, to save it.</p>
+  <div class="foot"><button type="button" class="btn small ghost" id="list-close">Close</button></div></dialog>
+
+<dialog id="ask"><h2 class="cardtitle" id="ask-title"></h2><p id="ask-text"></p><input type="text" id="ask-input" hidden style="width:100%">
+  <div class="foot"><button type="button" class="btn small ghost" id="ask-no">No</button><button type="button" class="btn small" id="ask-yes">Confirm</button></div></dialog>
+{% endblock %}
+{% block scripts %}<script>window.POINTS = {{ points|tojson }};</script>
+<script src="{{ url_for('static', filename='admin.js') }}"></script>
+<script src="{{ url_for('static', filename='admin_points.js') }}"></script>{% endblock %}

@@ -1,0 +1,81 @@
+{% extends "base.html" %}
+{% set active = 'leave' %}
+{% block content %}
+<link rel="stylesheet" href="{{ url_for('static', filename='leave.css') }}">
+<style>#other-box[hidden]{display:none!important}.paper .au i.s{color:#d32f2f;font-style:normal;font-weight:700}.paper .rq{color:#d32f2f;font-weight:700}.paper .miss{outline:2px solid #d32f2f;outline-offset:1px}.filters{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:14px}.filters select{padding:8px;border:1px solid var(--line);border-radius:10px}</style>
+<div id="message" hidden></div>
+{% if done %}<div class="card" role="status">Leave submitted. <a class="btn small" target="_blank" href="{{ url_for('leave_print', i=done) }}">Print / Download PDF</a></div>{% endif %}
+{% if not (me.name and me.designation and me.department) %}<div class="card" role="alert">Your designation or department is not set yet. Ask the admin to add it in the Admin tab before you submit.</div>{% endif %}
+{% macro boxes(v) %}<span class="dt"><span class="bx">{{ v[8:] if v }}</span><span class="bx">{{ v[5:7] if v }}</span><span class="bx">{{ v[:4] if v }}</span></span>{% endmacro %}
+<form class="paper" id="leave-form" novalidate>
+  {% with department = me.department, address = addr_of(me.department) %}{% include "_leave_head.html" %}{% endwith %}
+  <div class="r"><span class="k" style="width:56px">Date :</span>{{ boxes(today.isoformat()) }}</div>
+  <div class="r"><span class="k au">Employee Name<i class="s">*</i> :</span><span class="ln">{{ me.name }}</span></div>
+  <div class="r"><span class="k au">Designation<i class="s">*</i> :</span><span class="ln">{{ me.designation }}</span><span class="k au" style="width:auto">Department<i class="s">*</i> :</span><span class="ln"><i>{{ me.department }}</i></span></div>
+  <div class="r"><span class="k">Type of Leave<span class="rq"> *</span> :</span><div class="types">
+    {% for x in kinds %}<label class="tick"><input type="radio" name="kind" value="{{ x }}" {{ 'checked' if loop.first }}><span class="nm">{{ x }}</span><span class="mk"></span></label>{% endfor %}</div></div>
+  <div class="r"><span class="k n">Special leave :</span><select class="ln" name="special" aria-label="Special leave"><option value="">N/A</option>{% for x in special %}<option>{{ x }}</option>{% endfor %}</select><span id="other-box" style="display:flex;flex:2;align-items:flex-end;gap:4px" hidden>(<input class="ln" name="special_note" maxlength="60" placeholder="Write the reason" aria-label="Reason for other special leave">)</span></div>
+  <label class="r"><span class="k n">Details of leave :</span><input class="ln" name="details" maxlength="200"></label>
+  <label class="r"><span class="k n" style="width:250px">Number of Days Leave Seeking<span class="rq"> *</span> :</span><span class="tip" data-tip="Fri and Sat not counted"><input class="bx" type="number" name="days" min="1" style="width:90px"></span></label>
+  <div class="r"><span class="k n">Leave Required<span class="rq"> *</span>:</span>from <span class="dp" id="dp-d_from"><input type="text" id="d_from_view" class="dp-input bx" placeholder="dd/mm/yyyy" inputmode="numeric" maxlength="10" autocomplete="off" aria-label="From"><button type="button" class="dp-icon" aria-label="Open calendar">📅</button><input type="hidden" id="d_from" name="d_from" max="{{ today.year + 1 }}-12-31"><span class="dp-pop" hidden></span></span> to <span class="dp" id="dp-d_to"><input type="text" id="d_to_view" class="dp-input bx" placeholder="dd/mm/yyyy" inputmode="numeric" maxlength="10" autocomplete="off" aria-label="To"><button type="button" class="dp-icon" aria-label="Open calendar">📅</button><input type="hidden" id="d_to" name="d_to" max="{{ today.year + 1 }}-12-31"><span class="dp-pop" hidden></span></span></div>
+  <div class="r"><span class="k n au">Previous leave taken:</span>from {{ boxes(bal.prev.d_from if bal.prev else '') }} to {{ boxes(bal.prev.d_to if bal.prev else '') }}</div>
+  <div class="r"><span class="k n">Leave already taken :</span><span class="bx" style="width:110px">{{ bal.taken }}</span><span style="margin-left:40px">Leave Left :</span><span class="bx" style="width:130px"><b>{{ bal.left }}</b></span></div>
+  <div class="r" style="align-items:center"><span class="k n">Station Leave Required<br>(Pls tick One) &amp; No. of days</span>
+    {% for x in ('Yes', 'No') %}<label class="tick" style="align-items:center;gap:14px">{{ x }}<input type="radio" name="station" value="{{ x }}" {{ 'checked' if x == 'No' }}><span class="mk"></span></label>{% endfor %}
+    <input class="bx" type="number" name="station_days" min="0" disabled aria-label="Station leave days" style="width:80px;height:44px;margin-left:40px"> Days</div>
+  <label class="r"><span class="k n">Contact Address During Leave :</span><input class="ln" name="address" maxlength="200"></label>
+  <div class="r"><span class="k n">Contact Number :</span>1. <span class="ln">{{ me.number[2:] }}</span> 2. <input class="ln" name="phone2" maxlength="20" inputmode="numeric" aria-label="Contact number 2"></div>
+  <label class="r"><span class="k n">Comment :</span><input class="ln" name="comment" maxlength="200"></label>
+  <div class="sg"><div><b>Applicant’s signature</b><br>{{ me.name }}<br>{{ me.designation }}</div>
+    <div><b>Approved by:</b><br>{% if pick %}<select name="approver_title" aria-label="Approver designation">{% for x in titles %}<option {{ 'selected' if x == boss }}>{{ x }}</option>{% endfor %}</select>{% else %}{{ boss }}{% endif %}<br><select name="approver" aria-label="Approver department">{% for x in depts %}<option {{ 'selected' if x == me.department }}>{{ x }}</option>{% endfor %}</select></div></div>
+  <div class="send"><button class="btn" type="submit">Submit leave</button></div>
+</form>
+
+<div class="card">
+  <h2 class="cardtitle">My leave</h2>
+  <div class="table-wrap static"><table>
+    <thead><tr><th>Applied</th><th>Type</th><th>From</th><th>To</th><th>Days</th><th>Status</th><th></th></tr></thead>
+    <tbody>{% for r in mine %}<tr><td>{{ r.applied_on }}</td><td>{{ r.kind }}{% if r.special %} – {{ r.special }}{% endif %}</td><td>{{ r.d_from }}</td><td>{{ r.d_to }}</td><td>{{ r.days }}</td><td>{{ r.status }}</td>
+      <td><a class="link" target="_blank" href="{{ url_for('leave_print', i=r.id) }}">Print form</a></td></tr>
+    {% else %}<tr><td colspan="7"><div class="empty">No leave yet. Fill in the form above to apply.</div></td></tr>{% endfor %}</tbody>
+  </table></div>
+</div>
+
+{% if is_admin %}
+<div class="card" id="report">
+  <h2 class="cardtitle">Leave report</h2>
+  <form class="filters" method="get">
+    <select name="year">{% for y in range(today.year + 1, 2025, -1) %}<option {{ 'selected' if y == year }}>{{ y }}</option>{% endfor %}</select>
+    <select name="dept"><option value="">All departments</option>{% for d in depts %}<option {{ 'selected' if d == dept }}>{{ d }}</option>{% endfor %}</select>
+    <button class="btn small">Show</button>
+    <a class="btn small ghost" href="{{ url_for('leave_excel', year=year, dept=dept) }}">Download Excel</a>
+  </form>
+  <div class="table-wrap static"><table>
+    <thead><tr><th>Name</th><th>Designation</th><th>Department</th><th>Total leave</th><th>Taken</th><th>Left</th></tr></thead>
+    <tbody>{% for b in balances %}<tr><td>{{ b.name or b.number }}</td><td>{{ b.designation }}</td><td>{{ b.department }}</td><td><input type="number" min="0" max="365" value="{{ b.total }}" data-quota="{{ b.number }}" data-name="{{ b.name or b.number }}" aria-label="Total leave of {{ b.name or b.number }}" style="width:80px;padding:6px 8px;border:1px solid var(--line);border-radius:8px;font:inherit"></td><td>{{ b.taken }}</td><td>{{ b.left }}</td></tr>{% endfor %}</tbody>
+  </table></div>
+  <div class="table-wrap static"><table>
+    <thead><tr><th>Name</th><th>Type</th><th>From</th><th>To</th><th>Days</th><th>Details</th><th>Status</th><th></th></tr></thead>
+    <tbody>{% for r in records %}<tr><td>{{ r.name }}</td><td>{{ r.kind }}{% if r.special %} – {{ r.special }}{% endif %}</td><td>{{ r.d_from }}</td><td>{{ r.d_to }}</td><td>{{ r.days }}</td><td>{{ r.details }}</td><td>{{ r.status }}</td>
+      <td class="actions"><a class="link" target="_blank" href="{{ url_for('leave_print', i=r.id) }}">Print</a> <button type="button" class="btn small ghost" data-edit='{{ {"id": r.id, "name": r.name, "kind": r.kind, "special": r.special, "details": r.details, "d_from": r.d_from, "d_to": r.d_to, "days": r.days, "status": r.status}|tojson }}'>Edit</button>{% if r.status == 'active' %} <button type="button" class="btn small danger" data-cancel="{{ r.id }}">Cancel leave</button>{% endif %}</td></tr>
+    {% else %}<tr><td colspan="8"><div class="empty">No leave recorded for this filter.</div></td></tr>{% endfor %}</tbody>
+  </table></div>
+</div>
+<dialog id="edit-box" style="border:1px solid var(--line);border-radius:14px;padding:20px;width:min(420px,92vw)">
+  <form id="edit-form" style="display:grid;gap:10px" novalidate>
+    <h2 class="cardtitle">Edit leave: <span id="edit-name"></span></h2>
+    <label>Type <select name="kind">{% for x in kinds %}<option>{{ x }}</option>{% endfor %}</select></label>
+    <label>Special leave <select name="special"><option value="">N/A</option>{% for x in special %}<option>{{ x }}</option>{% endfor %}</select></label>
+    <label>Reason (for Others) <input name="special_note" maxlength="60"></label>
+    <label>From <input type="date" name="d_from"></label>
+    <label>To <input type="date" name="d_to"></label>
+    <label>Days <input type="number" name="days" min="1"></label>
+    <label>Details <input name="details" maxlength="200"></label>
+    <label>Status <select name="status"><option value="active">Active</option><option value="cancelled">Cancelled</option></select></label>
+    <div id="edit-msg" class="alert error" role="alert" hidden></div>
+    <div><button class="btn small" type="submit">Save</button> <button class="btn small ghost" type="button" id="edit-close">Close</button></div>
+  </form>
+</dialog>
+{% endif %}
+{% endblock %}
+{% block scripts %}<script src="{{ url_for('static', filename='datepicker.js') }}"></script><script src="{{ url_for('static', filename='leave.js') }}"></script>{% endblock %}

@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>{{ title }} | Call Detail Portal/Master Portal</title>
+  <link rel="shortcut icon" href="{{ url_for('static', filename='teletalk.png') }}" />
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}" />
+</head>
+<body>
+<div class="wrap">
+
+  <header class="topbar">
+    <img src="{{ url_for('static', filename='teletalk.png') }}" alt="Teletalk" />
+    <div><h1>Call Detail Portal/Master Portal</h1></div>
+    <div class="spacer"></div>
+    <div class="user">
+      <div class="avatar" title="Signed in as ••••{{ me_short }}">{{ me_short }}</div>
+      <a class="link" href="{{ url_for('logout') }}">Sign out</a>
+    </div>
+  </header>
+
+  <nav class="tabs" aria-label="Sections">
+    {% for key, label, url in nav %}
+    {% if key == 'admin' %}
+    <a class="tab admin-tab{{ ' active' if key == active }}" href="{{ url }}"{{ ' aria-current="page"' | safe if key == active }}><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l8 3v6c0 4.5-3.2 8-8 9-4.8-1-8-4.5-8-9V6l8-3z"/><path d="M9 12l2 2 4-4"/></svg>{{ label }}</a>
+    {% else %}
+    <a class="tab{{ ' leave-tab' if key == 'leave' }}{{ ' active' if key == active }}" href="{{ url }}"{{ ' aria-current="page"' | safe if key == active }}>{{ label }}</a>
+    {% endif %}
+    {% endfor %}
+  </nav>
+
+  {% block content %}{% endblock %}
+</div>
+
+<div class="overlay" id="overlay" role="status" aria-live="polite">
+  <div class="loading"><div class="spinner"></div><div><b id="overlay-title">Fetching records</b></div><div style="color:var(--muted);font-size:13px;margin-top:4px">Large date ranges can take a minute.</div></div>
+</div>
+
+<script src="{{ url_for('static', filename='common.js') }}"></script>
+{% block scripts %}{% endblock %}
+</body>
+</html>

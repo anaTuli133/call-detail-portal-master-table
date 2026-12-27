@@ -1,0 +1,84 @@
+{% extends "base.html" %}
+{% from "_macros.html" import datefield, seg %}
+{% set active = 'revenue' %}
+{% block content %}
+  <form class="card" id="search-form" data-drop="Drop your .txt / .csv / .xlsx file to load the Site IDs" novalidate>
+    <div class="optrow">
+      {{ seg('period', [('month', 'Month-wise'), ('day', 'Day-wise')], 'month', 'View') }}
+      {{ seg('scope', [('per_site', 'Each site'), ('all', 'All sites total')], 'per_site', 'Sites') }}
+    </div>
+    <div class="search">
+      <div class="field" id="sites-field">
+        <label for="sites">Site ID(s)</label>
+        <textarea id="sites" class="numbox" rows="1" placeholder="NRL0025, DHK0063, 470040322312983" autocomplete="off" spellcheck="false"></textarea>
+      </div>
+      {{ datefield('start', 'Start date') }}
+      {{ datefield('end', 'End date') }}
+      <button class="btn" id="search-btn" type="submit">Search</button>
+      <div class="num-tools" id="sites-tools">
+        <button type="button" class="linkbtn" id="upload-btn">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 16V4M6 10l6-6 6 6M4 20h16"/></svg>
+          Upload .txt / .csv / .xlsx
+        </button>
+        <button type="button" class="linkbtn muted" id="clear-sites" hidden>Clear</button>
+        <span class="hint" id="sites-hint">Separate Site IDs with commas, or drag &amp; drop a file here</span>
+      </div>
+      <input type="file" id="sites-file" accept=".txt,.csv,.xlsx,.xlsm,text/plain,text/csv" hidden />
+    </div>
+    <div class="presets" data-group="month">
+      Quick range:
+      <button type="button" class="chip" data-thismonth="1">This month</button>
+      <button type="button" class="chip" data-fullmonths="1">Last 1 month</button>
+      <button type="button" class="chip" data-fullmonths="2">Last 2 months</button>
+      <button type="button" class="chip" data-fullmonths="3">Last 3 months</button>
+      <button type="button" class="chip" data-fullmonths="6">Last 6 months</button>
+      <button type="button" class="chip" data-fullmonths="12">Last 12 months</button>
+    </div>
+    <div class="presets" data-group="day" hidden>
+      Quick range:
+      <button type="button" class="chip" data-yesterday="1">Yesterday</button>
+      <button type="button" class="chip" data-days="7">Last 7 days</button>
+      <button type="button" class="chip" data-days="15">Last 15 days</button>
+      <button type="button" class="chip" data-months="1">Last 1 month</button>
+      <button type="button" class="chip" data-months="2">Last 2 months</button>
+    </div>
+  </form>
+
+  <div id="message" hidden></div>
+
+  <section id="results" hidden>
+    <div class="stats" id="stats"></div>
+
+    <div class="card">
+      <div class="toolbar" id="tb-lookup" hidden>
+        <div class="field">
+          <label for="lk-site">Check one site inside this total</label>
+          <input type="text" id="lk-site" placeholder="Site ID, e.g. PAT4006" autocomplete="off" spellcheck="false" />
+        </div>
+        <button type="button" class="btn" id="lk-btn">Check site</button>
+        <button type="button" class="btn ghost" id="lk-clear" hidden>Clear</button>
+      </div>
+      <div id="lk-out" style="margin:0 0 18px" hidden></div>
+
+      <div class="toolbar" id="tb-filter">
+        <div class="field">
+          <label for="f-text">Search within results</label>
+          <input type="text" id="f-text" placeholder="Site ID, month or day" />
+        </div>
+        <div class="field small" id="f-site-wrap">
+          <label for="f-site">Site ID</label>
+          <select id="f-site"><option value="">All sites</option></select>
+        </div>
+        <button type="button" class="btn ghost" id="f-reset">Reset filters</button>
+      </div>
+
+      {% set excel = true %}
+      {% include "_table.html" %}
+    </div>
+  </section>
+{% endblock %}
+
+{% block scripts %}
+<script src="{{ url_for('static', filename='datepicker.js') }}"></script>
+<script src="{{ url_for('static', filename='revenue.js') }}"></script>
+{% endblock %}

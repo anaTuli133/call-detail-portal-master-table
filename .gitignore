@@ -1,0 +1,17 @@
+# settings and secrets
+config.py
+secret.key
+.env
+
+# portal data and logs
+*.db
+*.log
+
+# Python
+__pycache__/
+*.pyc
+venv/
+.venv/
+
+# OS
+.DS_Store

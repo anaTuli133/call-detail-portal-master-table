@@ -1,0 +1,49 @@
+{% extends "base.html" %}
+{% from "_macros.html" import datefield %}
+{% set active = 'alarm' %}
+{% block content %}
+  <nav class="subtabs" aria-label="ALARM reports">
+    {% for k, label, url in sub_tabs %}
+    <a href="{{ url }}"{{ ' class="active" aria-current="page"' | safe if k == key }}>{{ label }}</a>
+    {% endfor %}
+  </nav>
+  <form class="card" id="search-form" data-key="{{ key }}" data-label="{{ rep.label }}" novalidate>
+    <div class="search no-sites">
+      {{ datefield('start', 'Start date') }}
+      {{ datefield('end', 'End date') }}
+      <button class="btn" id="search-btn" type="submit">Search</button>
+    </div>
+    <div class="presets">
+      Quick range:
+      <button type="button" class="chip" data-today="1">Today</button>
+      <button type="button" class="chip" data-yesterday="1">Yesterday</button>
+      <button type="button" class="chip" data-days="7">Last 7 days</button>
+      <button type="button" class="chip" data-days="15">Last 15 days</button>
+      <button type="button" class="chip" data-months="1">Last 1 month</button>
+    </div>
+    <p class="note" style="margin-top:12px">{{ rep.title }} (alarm {{ rep.number }}), listed by alarm time. Today can be selected.</p>
+  </form>
+
+  <div id="message" hidden></div>
+
+  <section id="results" hidden>
+    <div class="stats" id="stats"></div>
+
+    <div class="card">
+      <div class="toolbar">
+        <div class="field">
+          <label for="f-text">Filter the rows below</label>
+          <input type="text" id="f-text" placeholder="Name, DN or alarm text" autocomplete="off" />
+        </div>
+        <button type="button" class="btn ghost" id="f-reset">Clear filter</button>
+      </div>
+
+      {% include "_table.html" %}
+    </div>
+  </section>
+{% endblock %}
+
+{% block scripts %}
+<script src="{{ url_for('static', filename='datepicker.js') }}"></script>
+<script src="{{ url_for('static', filename='alarm.js') }}"></script>
+{% endblock %}
